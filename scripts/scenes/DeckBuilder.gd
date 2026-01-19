@@ -7,6 +7,7 @@ var card_database: CardDatabase
 
 # State
 var current_deck: Array[CardData] = []
+var _card_counts: Dictionary = {}
 
 # Constants
 const MIN_DECK_SIZE = 41 # "Mas de 40" implies > 40.
@@ -21,16 +22,24 @@ func _ready():
 	# For standalone usage, we assume they might be children or singletons.
 	pass
 
+func set_deck(deck: Array[CardData]):
+	current_deck = deck
+	_rebuild_card_counts()
+	emit_signal("deck_updated", current_deck.size())
+
+func _rebuild_card_counts():
+	_card_counts.clear()
+	for card in current_deck:
+		var card_name = card.card_name
+		_card_counts[card_name] = _card_counts.get(card_name, 0) + 1
+
 func clear_deck():
 	current_deck.clear()
+	_card_counts.clear()
 	emit_signal("deck_updated", 0)
 
 func get_card_count(card_name: String) -> int:
-	var count = 0
-	for c in current_deck:
-		if c.card_name == card_name:
-			count += 1
-	return count
+	return _card_counts.get(card_name, 0)
 
 func add_card(card: CardData) -> bool:
 	var current_count = get_card_count(card.card_name)
@@ -44,6 +53,8 @@ func add_card(card: CardData) -> bool:
 		return false
 
 	current_deck.append(card)
+	var card_name = card.card_name
+	_card_counts[card_name] = _card_counts.get(card_name, 0) + 1
 	emit_signal("deck_updated", current_deck.size())
 	emit_signal("message_log", "Added %s to deck." % card.card_name)
 	return true
@@ -58,6 +69,10 @@ func remove_card(card: CardData) -> bool:
 
 	if found_idx != -1:
 		current_deck.remove_at(found_idx)
+		var card_name = card.card_name
+		_card_counts[card_name] = _card_counts.get(card_name, 0) - 1
+		if _card_counts[card_name] == 0:
+			_card_counts.erase(card_name)
 		emit_signal("deck_updated", current_deck.size())
 		emit_signal("message_log", "Removed %s from deck." % card.card_name)
 		return true
