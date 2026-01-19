@@ -1,0 +1,9 @@
+[application]
+
+config/name="Dragon Card Engine"
+config/features=PackedStringArray("4.3", "Forward Plus")
+config/icon="res://icon.svg"
+
+[dotnet]
+
+project/assembly_name="Dragon Card Engine"
